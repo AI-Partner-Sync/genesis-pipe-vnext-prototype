@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Genesis Pipe vNext — Agent-Wearable MCP Protocol Contract",
+  "version": "1.0.0",
+  "description": "Shared MCP tool contract enabling Muse, Antigravity, Claude Code, and Standalone Sanctuary to wear the same Genesis Pipe visual skin backed by a single local-first Obsidian Vault.",
+  "principles": {
+    "singleSourceOfTruth": "local_obsidian_vault",
+    "aiAutoEvaporationAllowed": false,
+    "preserveRawQuoteImmutable": true,
+    "medicalDiagnosisOrTreatment": false,
+    "defaultDisclosureLevel": "summary_only"
+  },
+  "tools": {
+    "genesis_get_pulse": {
+      "description": "Retrieve the current celestial rhythm card (dawn | noon | ember) and at most 1 ripened Unfinished Business invitation, respecting selective disclosure and silence mode.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["slot", "agent_id"],
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": ["dawn", "noon", "ember"]
+          },
+          "agent_id": {
+            "type": "string",
+            "enum": ["muse", "antigravity", "claude-code", "standalone"]
+          },
+          "disclosure_level": {
+            "type": "string",
+            "enum": ["summary_only", "unlocked_ub"],
+            "default": "summary_only"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["slot", "silence_mode", "palette", "card", "safety"],
+        "properties": {
+          "slot": { "type": "string", "enum": ["dawn", "noon", "ember"] },
+          "silence_mode": { "type": "boolean" },
+          "palette": {
+            "type": "object",
+            "properties": {
+              "theme_name": { "type": "string" },
+              "bg_hex": { "type": "string" },
+              "accent_hex": { "type": "string" },
+              "exhale_seconds": { "type": "number", "default": 6 }
+            }
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "north_star_quote": { "type": "string" },
+              "question": { "type": "string" },
+              "ripened_ub_candidate": {
+                "type": ["object", "null"],
+                "description": "At most 1 UB item selected by Recall Engine V2.0 (score = 0.45*ripeness + 0.55*context_fit - penalty)."
+              }
+            }
+          },
+          "safety": {
+            "type": "object",
+            "properties": {
+              "retreat_options": {
+                "type": "array",
+                "items": { "type": "string" },
+                "example": ["眺めるだけ", "まだ途中（重いままでいい）", "今日は閉じる"]
+              },
+              "requires_body_check_first": { "type": "boolean" },
+              "requires_grounded_anchor": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "genesis_log_moment": {
+      "description": "Append a concise 10-30 second alignment moment (fuel, intent, fact, or grounded anchor) to the active CW folder in the local Obsidian Vault.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["slot", "entry_type", "text"],
+        "properties": {
+          "slot": { "type": "string", "enum": ["dawn", "noon", "ember"] },
+          "entry_type": { "type": "string", "enum": ["intent", "pulse", "fact", "anchor", "ub_capture"] },
+          "fuel_level": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "charge": { "type": "integer", "minimum": 0, "maximum": 10 }
+        }
+      }
+    },
+    "genesis_transition_ub": {
+      "description": "Perform a user-owned phase transition on an Unfinished Business record. AI auto-evaporation is strictly rejected by schema validation.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["ub_id", "target_state", "user_confirmed"],
+        "properties": {
+          "ub_id": { "type": "string" },
+          "target_state": {
+            "type": "string",
+            "enum": ["OPEN_PAIN", "REFRAMING", "EVAPORATED", "CRYSTALLIZED"]
+          },
+          "user_meaning": {
+            "type": "string",
+            "description": "User's own reframed 1-line meaning. Required when target_state is EVAPORATED or CRYSTALLIZED. Must never be AI-authored without user edit/selection."
+          },
+          "grounding_step": {
+            "type": "string",
+            "description": "Optional tiny reversible step in reality (Hyperion's grounding principle)."
+          },
+          "user_confirmed": {
+            "type": "boolean",
+            "description": "Must be explicitly true from a direct user gesture before entering EVAPORATED or CRYSTALLIZED."
+          }
+        }
+      },
+      "invariants": [
+        "raw_quote is immutable and preserved in archive layer.",
+        "If target_state in ['EVAPORATED', 'CRYSTALLIZED'], user_confirmed MUST be true and user_meaning MUST be non-empty.",
+        "Any EVAPORATED or CRYSTALLIZED record can be reverted to OPEN_PAIN at any time without penalty."
+      ]
+    },
+    "genesis_inspect_privacy_vault": {
+      "description": "Return full transparency over vault storage location, per-agent disclosure keys, external-send gate, and export/erase capabilities.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "vault_root": { "type": "string" },
+          "external_send_gate_enabled": { "type": "boolean" },
+          "non_medical_notice": { "type": "string" },
+          "agent_keys": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["blocked", "summary_only", "unlocked_on_prompt"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

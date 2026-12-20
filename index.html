@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genesis Pipe vNext — 光の衣・自己統合プロトコル プロトタイプ</title>
+  <meta name="description" content="AIエージェント（Muse / Antigravity / Claude Code）が身に纏う Genesis Pipe vNext。朝・昼・夜の3拍子と、感情が蒸発し俯瞰へ変わる Unfinished Business 昇華体験のプロトタイプ。" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-slot="ember">
+  <div class="atmosphere" aria-hidden="true"></div>
+  <canvas id="ambient-stars" aria-hidden="true"></canvas>
+
+  <!-- Silence Mode Veil (Kokoro / Nia) -->
+  <div class="silence-veil" id="silence-veil" role="dialog" aria-modal="true" aria-label="沈黙モード">
+    <h2>今日は、静かに閉じていていい。</h2>
+    <p>
+      通知も、記録の義務も、連続日数もここにはありません。<br />
+      気が向いた朝や、一呼吸おきたい夜に、またそっと灯りをつけてください。
+    </p>
+    <button type="button" class="btn btn-primary" id="btn-wake-sanctuary">静かに灯りを戻す</button>
+  </div>
+
+  <!-- Quiet Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-title">Genesis Pipe vNext</span>
+      <span class="brand-sub">光の衣プロトタイプ</span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="プロトタイプ表示切替">
+      <button type="button" class="nav-tab" role="tab" id="tab-alchemy" aria-selected="true" data-view="alchemy">昇華の舞台</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-rhythms" aria-selected="false" data-view="rhythms">朝・昼・夜</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-wearable" aria-selected="false" data-view="wearable">纏う衣</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" title="昇華時の余韻サウンド切替">音：入</button>
+      <button type="button" class="icon-btn" id="btn-silence" aria-pressed="false" title="今日は灯さない（沈黙モード）">沈黙</button>
+      <button type="button" class="icon-btn" id="btn-vault" aria-haspopup="dialog" aria-controls="vault-drawer">見える鍵</button>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- =======================================================
+         VIEW 1: UB DETACHMENT ALCHEMY STAGE
+         ======================================================= -->
+    <section id="view-alchemy" class="view-panel is-active" role="tabpanel" aria-labelledby="tab-alchemy">
+      <div class="stage-intro">
+        <h1>記憶はそのままに、感情の重力だけを蒸発させる。</h1>
+        <p>
+          未完了の記憶を消すのではなく、本人の言葉と6秒の吐く息で視座を引き上げ、
+          「もうクリア済みの通過点だ」と静かに俯瞰する体験プロトタイプです。
+        </p>
+      </div>
+
+      <!-- UB Selector Chips -->
+      <div class="ub-selector-row" id="ub-selector-row" aria-label="未完了の記憶を選ぶ"></div>
+
+      <!-- Core Visual Alchemy Vessel -->
+      <div class="alchemy-vessel" id="alchemy-vessel" data-phase="OPEN_PAIN">
+        <canvas id="alchemy-canvas" aria-hidden="true"></canvas>
+
+        <div class="alchemy-header">
+          <div class="phase-indicator">
+            <span class="phase-dot" aria-hidden="true"></span>
+            <span id="phase-label">帯電（渦中・OPEN_PAIN）</span>
+          </div>
+          <div class="charge-meter" id="charge-meter">感情の重力：8 / 10</div>
+        </div>
+
+        <div class="alchemy-core" id="alchemy-core">
+          <div class="alchemy-date" id="alchemy-date">2026-11-18 に残された原文</div>
+          <blockquote class="alchemy-quote" id="alchemy-quote"></blockquote>
+          <div class="alchemy-fact-pill" id="alchemy-fact-pill"></div>
+
+          <!-- 6-Second Breath-Synchronized Evaporation Guide -->
+          <div class="breath-guide" id="breath-guide" aria-live="polite">
+            <div class="breath-label" id="breath-label">ゆっくり、6秒かけて息を吐く…</div>
+            <div class="breath-track">
+              <div class="breath-fill" id="breath-fill"></div>
+            </div>
+          </div>
+
+          <!-- Reframing Mirror (Shown in REFRAMING state) -->
+          <div class="reframe-box hidden" id="reframe-box">
+            <p class="reframe-question" id="reframe-question">
+              あの日のあなたが怖れていたことのうち、今のあなたがもう越えているものは何ですか？<br />
+              クリア済みの章として、一行だけ見出しを付けるなら？
+            </p>
+            <textarea
+              id="reframe-input"
+              class="field-textarea"
+              placeholder="自分の言葉で、いま見えている意味を一行だけ置いてみる…"
+              aria-label="新しい意味づけ（本人の言葉）"
+            ></textarea>
+            <div class="seed-row" id="seed-row" aria-label="言葉の種（編集して使えます）"></div>
+
+            <div class="grounding-row">
+              <label for="grounding-input" class="grounding-label">
+                任意：この軽さのまま現実で選ぶ「5分以内の小さな一歩」
+              </label>
+              <input
+                type="text"
+                id="grounding-input"
+                class="field-input"
+                placeholder="例：明日の朝、最初の10分だけ設計図を開いてみる（空欄でも構いません）"
+              />
+            </div>
+          </div>
+
+          <!-- Crystallized Detached Meaning (Shown in CRYSTALLIZED state) -->
+          <div class="crystal-meaning-block hidden" id="crystal-meaning-block">
+            <p class="crystal-meaning-text" id="crystal-meaning-text"></p>
+            <p class="crystal-muse-whisper">「もう鳴り止んだね。ここまで歩いた証だよ。」</p>
+            <div class="crystal-grounding hidden" id="crystal-grounding"></div>
+          </div>
+        </div>
+
+        <!-- Dignity-Preserving Controls -->
+        <div class="alchemy-footer" id="alchemy-footer"></div>
+      </div>
+
+      <!-- Optional New UB Capture -->
+      <div class="capture-panel hidden" id="capture-panel">
+        <h3>いま心に引っかかっている未完了を、そのまま一行置く</h3>
+        <div class="capture-grid">
+          <textarea
+            id="new-ub-quote"
+            class="field-textarea"
+            placeholder="飾らず、そのままの言葉を置いてください（音声入力ボタンも使えます）"
+          ></textarea>
+          <input
+            type="text"
+            id="new-ub-fact"
+            class="field-input"
+            placeholder="事実だけを短く一言で（例：公開前の発表を先延ばしにした）"
+          />
+          <div class="slider-line">
+            <label for="new-ub-charge">いま感じる重さ</label>
+            <input type="range" id="new-ub-charge" min="1" max="10" value="7" />
+            <span id="new-ub-charge-val">7 / 10</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; justify-content:flex-end;">
+            <button type="button" class="btn btn-quiet" id="btn-voice-ub">声で話す</button>
+            <button type="button" class="btn btn-quiet" id="btn-cancel-capture">やめておく</button>
+            <button type="button" class="btn btn-primary" id="btn-save-ub">静かに預ける</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Constellation Timeline (俯瞰の星図) -->
+      <div class="constellation-section">
+        <div class="section-heading">
+          <h2>俯瞰の星図（通過済みの座標）</h2>
+          <span>星をクリックすると、当時の原文と今の意味づけの二層を確認できます</span>
+        </div>
+
+        <div class="constellation-map">
+          <svg id="constellation-svg" class="constellation-svg" viewBox="0 0 880 150" role="img" aria-label="未完了の記憶と昇華済みの星の座標図"></svg>
+          <div class="constellation-legend">
+            <span class="legend-item">
+              <span style="width:9px;height:9px;border-radius:50%;background:#b5453d;display:inline-block;"></span>
+              帯電中（OPEN_PAIN）
+            </span>
+            <span class="legend-item">
+              <span style="width:9px;height:9px;border-radius:50%;background:#d7eeff;box-shadow:0 0 8px rgba(185,226,255,0.6);display:inline-block;"></span>
+              蒸発・俯瞰済み（CRYSTALLIZED）
+            </span>
+            <span class="legend-item">
+              <span style="width:9px;height:9px;border-radius:50%;border:1px solid #d89c56;display:inline-block;"></span>
+              現在地（Cause）
+            </span>
+          </div>
+        </div>
+
+        <!-- 2-Layer Non-Destructive Archive Inspector -->
+        <div class="archive-drawer hidden" id="archive-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+            <strong id="archive-title" style="font-family:var(--font-serif); font-weight:500;">二層アーカイブ</strong>
+            <button type="button" class="btn btn-quiet" id="btn-close-archive" style="padding:0.3rem 0.75rem; font-size:0.78rem;">閉じる</button>
+          </div>
+          <div class="archive-layers">
+            <div class="archive-layer">
+              <div class="archive-layer-title">俯瞰層（現在の意味づけ）</div>
+              <p id="archive-meaning"></p>
+            </div>
+            <div class="archive-layer">
+              <div class="archive-layer-title">原文層（改変不可の保存記録）</div>
+              <p id="archive-raw"></p>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; justify-content:flex-end;">
+            <button type="button" class="btn btn-quiet" id="btn-revert-ub">まだ途中へ戻す</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: THREE RHYTHMS (朝・昼・夜)
+         ======================================================= -->
+    <section id="view-rhythms" class="view-panel" role="tabpanel" aria-labelledby="tab-rhythms">
+      <div class="stage-intro">
+        <h1>通知ではなく、太陽の運行に同期した三拍子。</h1>
+        <p>
+          応答しなくても責められず、ただ余白に灯る「寝室の入り口の明かり」。
+          10〜30秒の静かな調律が、消費される一日を10年の軌道へ繋ぎます。
+        </p>
+      </div>
+
+      <div class="slot-switcher" role="tablist" aria-label="時間帯を選ぶ">
+        <button type="button" class="slot-btn" data-slot-pick="dawn">
+          <strong>朝｜薄明の窓</strong>
+          <span>方位の選択・10秒</span>
+        </button>
+        <button type="button" class="slot-btn" data-slot-pick="noon">
+          <strong>昼｜不在着信の栞</strong>
+          <span>6秒の呼吸・測位</span>
+        </button>
+        <button type="button" class="slot-btn is-active" data-slot-pick="ember">
+          <strong>夜｜統合の星図</strong>
+          <span>3段安全装置・安息</span>
+        </button>
+      </div>
+
+      <div class="rhythm-card" id="rhythm-card"></div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 3: AGENT-WEARABLE CHAT PREVIEW (纏う衣)
+         ======================================================= -->
+    <section id="view-wearable" class="view-panel" role="tabpanel" aria-labelledby="tab-wearable">
+      <div class="stage-intro">
+        <h1>どのAIエージェントも、同じ「光の衣」を纏う。</h1>
+        <p>
+          Muse、Antigravity、Claude Code。思考が走るチャット空間の中に、
+          言葉より0.3秒先に呼吸を整える同一のグラフィックカードが顕現します。
+        </p>
+      </div>
+
+      <div class="agent-switcher" role="tablist" aria-label="宿主エージェントを選ぶ">
+        <button type="button" class="agent-pill is-active" data-agent="muse">Muse（伴走チャット）</button>
+        <button type="button" class="agent-pill" data-agent="antigravity">Antigravity（MCP App パネル）</button>
+        <button type="button" class="agent-pill" data-agent="claude-code">Claude Code（セッション終了後）</button>
+      </div>
+
+      <div class="chat-frame">
+        <div class="chat-chrome">
+          <span id="chat-host-title">Muse — 対話ストリーム</span>
+          <span id="chat-disclosure-badge">開示鍵：要約のみ</span>
+        </div>
+        <div class="chat-stream" id="chat-stream"></div>
+      </div>
+
+      <details class="mcp-inspector">
+        <summary>MCP 契約ペイロードを見る（Core / Protocol / Skin 同期状態）</summary>
+        <pre class="mcp-code" id="mcp-json-view"></pre>
+      </details>
+    </section>
+  </main>
+
+  <!-- =======================================================
+       PRIVACY & VAULT SOVEREIGNTY DRAWER (Nia's 見える鍵)
+       ======================================================= -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="vault-drawer" id="vault-drawer" role="dialog" aria-modal="true" aria-label="見える鍵と、持ち出せる器">
+    <div class="drawer-head">
+      <h2>見える鍵と、持ち出せる器</h2>
+      <button type="button" class="btn btn-quiet" id="btn-close-vault" style="padding:0.32rem 0.78rem; font-size:0.8rem;">閉じる</button>
+    </div>
+
+    <div class="drawer-block">
+      <h3>1. 単一正本の保存場所（ローカル・ファースト）</h3>
+      <p>
+        このプロトタイプの記録は、お使いのブラウザ内のローカル領域（本番ではあなたの Obsidian Vault）にのみ保存されます。
+        外部サーバーへの無断送信や学習利用は一切行われません。
+      </p>
+    </div>
+
+    <div class="drawer-block">
+      <h3>2. エージェント別の選択的開示鍵</h3>
+      <p style="margin-bottom:0.6rem;">各エージェントにどの層まで見せるかを、いつでも鍵で制御できます。</p>
+      <div class="key-row">
+        <span>Muse</span>
+        <select class="key-select" data-agent-key="muse" aria-label="Museの開示レベル">
+          <option value="summary_only">要約のみ（既定）</option>
+          <option value="unlocked_on_prompt">本人の承認時のみ原文開示</option>
+          <option value="blocked">遮断（読み取り不可）</option>
+        </select>
+      </div>
+      <div class="key-row">
+        <span>Antigravity</span>
+        <select class="key-select" data-agent-key="antigravity" aria-label="Antigravityの開示レベル">
+          <option value="summary_only">要約のみ（既定）</option>
+          <option value="unlocked_on_prompt">本人の承認時のみ原文開示</option>
+          <option value="blocked">遮断（読み取り不可）</option>
+        </select>
+      </div>
+      <div class="key-row">
+        <span>Claude Code</span>
+        <select class="key-select" data-agent-key="claude-code" aria-label="Claude Codeの開示レベル">
+          <option value="summary_only">要約のみ（既定）</option>
+          <option value="unlocked_on_prompt">本人の承認時のみ原文開示</option>
+          <option value="blocked">遮断（読み取り不可）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>3. 持ち出す・完全に消す</h3>
+      <p>いつでも全記録（原文層・俯瞰層）をあなたの形式で持ち出し、この器を空に戻せます。</p>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-primary" id="btn-export-json">JSONで持ち出す</button>
+        <button type="button" class="btn" id="btn-export-md">Markdownで持ち出す</button>
+        <button type="button" class="btn btn-quiet" id="btn-reset-vault">初期状態に戻す</button>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>4. 安心のための境界線（非医療の明示）</h3>
+      <p>
+        Genesis Pipe は「自己内省と意味づけの鏡」であり、医療行為・診断・カウンセリングではありません。
+        心身の苦痛が強く、ひとりで抱えるのがつらい時は、どうか迷わず専門の医療機関や公的相談窓口（こころのほっとチャット・いのちの電話等）を頼ってください。
+      </p>
+    </div>
+  </aside>
+
+  <script src="./app.js"></script>
+</body>
+</html>
