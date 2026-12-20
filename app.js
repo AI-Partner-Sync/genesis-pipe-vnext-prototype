@@ -1118,8 +1118,11 @@
   }
 
   function openVaultDrawer(open) {
+    const drawer = document.getElementById('vault-drawer');
     document.getElementById('drawer-backdrop').classList.toggle('is-open', open);
-    document.getElementById('vault-drawer').classList.toggle('is-open', open);
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    drawer.inert = !open;
     if (open) {
       document.querySelectorAll('[data-agent-key]').forEach((sel) => {
         sel.value = state.agentKeys[sel.dataset.agentKey] || 'summary_only';
